@@ -31,7 +31,7 @@
         <source src="media/p1-drive.mp4" type="video/mp4">
         <a href="media/p1-drive.mp4">Download the drive video (MP4)</a>
       </video>
-      <figcaption>The real MBot Omni driving the maze on a route from my planner. No sound.</figcaption>
+      <figcaption>The real MBot Omni driving the maze on a route from my planner: the last nine seconds of the full recording further down. No sound.</figcaption>
     </figure>
 
     <h2>The problem</h2>
@@ -43,9 +43,9 @@
     <p>The runtime must keep answering other messages during a large search, so the planner works in slices of about 2 ms and then hands control back. The search, the trace back to the start and building the reply can each pause and resume.</p>
     <p>On the robot, the MBot's own software builds the map and tracks the robot's position (SLAM, simultaneous localization and mapping), and its own path follower drives the wheels. My Python adapter sits between them. It treats unknown space as blocked and grows every obstacle by the robot's radius, 0.0889 m (half its measured 7 in diameter), so the planner can treat the robot as a point. It calls the C++ planner, replaces the grid's staircase of small turns with collision-checked straight segments, and checks the route again on a fresh map before sending it.</p>
 
-    <figure>
-      <img src="media/p1-path.png" width="1280" height="720" alt="Occupancy grid of a test map with the planner's grid path drawn as a staircase of cells and the fewer, evenly spaced waypoints sent to the robot drawn on top" loading="lazy">
-      <figcaption>Test map. The planner's path on the grid, and the waypoints the adapter sends to the robot after straightening it and spacing points along each leg.</figcaption>
+    <figure class="narrow">
+      <img src="media/p1-path.png" width="1600" height="1380" alt="Occupancy grid of a test map with the planner's grid path drawn as a staircase of cells and the fewer, evenly spaced waypoints sent to the robot drawn on top" loading="lazy">
+      <figcaption>A 2.5 by 2 m test map, not the lab's. The planner's path covers 138 grid cells; after straightening it, the adapter sends 25 waypoints, at most 0.14 m apart.</figcaption>
     </figure>
 
     <h2>What was hard</h2>
@@ -59,7 +59,7 @@
         <source src="media/p1-full.mp4" type="video/mp4">
         <a href="media/p1-full.mp4">Download the full recording (MP4)</a>
       </video>
-      <figcaption>The whole recording: planning the route on the laptop, then the drive shown above. Real robot, no sound.</figcaption>
+      <figcaption>The whole recording: planning the route on the laptop, then the drive; its last nine seconds are the clip at the top. The robot's network address is blurred. Real robot, no sound.</figcaption>
     </figure>
 
     <nav class="pager" aria-label="Projects">

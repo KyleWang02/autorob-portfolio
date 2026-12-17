@@ -175,6 +175,7 @@ figure {
   max-width: var(--media);
 }
 figure.lead { margin-top: 0.4em; }
+figure.narrow { max-width: 720px; }
 video, figure img {
   display: block;
   width: 100%;
