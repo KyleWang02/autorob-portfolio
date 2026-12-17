@@ -24,4 +24,5 @@ No external requests, no build step. No course source code is published here.
 ## Licences
 
 Inria Sans is by Black[Foundry], under the SIL Open Font License 1.1; see `fonts/OFL.txt`.
-Videos and images are Kyle Wang's own recordings and renders of his coursework.
+The replay bundles three.js (MIT, see `replay/LICENSE-three.txt`) and the RX-200 model by Trossen Robotics (BSD 3-Clause, see `replay/LICENSE-rx200.txt`). The same RX-200 model appears in the Project 4 video and images.
+The other videos and images are Kyle Wang's own recordings and renders of this coursework.
