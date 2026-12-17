@@ -27,11 +27,11 @@
     <p class="lede">Inverse kinematics works backward from where the hand should be to joint angles that put it there. My solver works on any chain of joints in a URDF and has two methods for stepping toward an answer. The demo is the RX-200 model only. This code has not run on the real arm.</p>
 
     <figure class="lead">
-      <video controls playsinline preload="metadata" poster="media/p4-ik.jpg" width="1280" height="720" aria-label="Model of the RX-200 arm moving its hand to target poses computed by the inverse kinematics solver">
+      <video controls playsinline preload="metadata" poster="media/p4-ik.jpg" width="1280" height="720" aria-label="Model of the RX-200 arm moving its hand to target positions computed by the inverse kinematics solver">
         <source src="media/p4-ik.mp4" type="video/mp4">
         <a href="media/p4-ik.mp4">Download the inverse kinematics video (MP4)</a>
       </video>
-      <figcaption>Simulated. A model of the RX-200, with joint angles solved by my Project 4 code and drawn with my forward kinematics. Not the real arm. No sound.</figcaption>
+      <figcaption>RX-200 model, not the real arm. Each frame is a solver guess, shown at ten per second, not a path the arm would follow. To get within 1 mm of four target positions, the Jacobian transpose (step 6) took 28, 18, 32 and 37 iterations; the damped pseudoinverse (step 1, damping 0.05) took 3, 5, 5 and 5. No sound.</figcaption>
     </figure>
 
     <h2>The problem</h2>
@@ -39,7 +39,7 @@
 
     <h2>How it works</h2>
     <p>Each step starts from the Jacobian: for every joint, how fast the hand would move and turn if only that joint moved. For a turning joint, the hand's velocity is the joint's axis crossed with the line from the joint to the hand. My code builds this in the base frame for any chain it finds in the URDF, sliding joints included.</p>
-    <p>The simpler method, Jacobian transpose, moves each joint in proportion to how much its motion lines up with the remaining error. A small enough step always reduces the error, unless the arm is in a pose where no joint motion helps at all, but it can be slow. The damped pseudoinverse instead asks which small change of all joints together best removes the error, with a damping term <em>d</em> that keeps steps from blowing up:</p>
+    <p>The simpler method, Jacobian transpose, moves each joint in proportion to how much its motion lines up with the remaining error. A small enough step always reduces the error, unless the arm is in a pose where no joint motion helps at all, but it can be slow, as the video above shows. The damped pseudoinverse instead asks which small change of all joints together best removes the error, with a damping term <em>d</em> that keeps steps from blowing up:</p>
     <p class="equation">step = J<sup>T</sup> (J J<sup>T</sup> + <i>d</i><sup>2</sup> I)<sup>&minus;1</sup> error</p>
     <p>Here J is the Jacobian and J<sup>T</sup> its transpose. An arm is singular when it loses a direction it can move in, for example when fully stretched out; there the plain inverse does not exist. I compute this step with one-sided Jacobi rotations, which turn the Jacobian's rows until they are at right angles to each other. That makes the matrix to invert diagonal, so each direction of hand motion is handled separately. Damping adds <i>d</i><sup>2</sup> to every diagonal entry and keeps it above zero; with damping off, directions the arm cannot move in are simply skipped.</p>
     <p>The target can be a position only, or a position and an orientation. The orientation error is the shortest rotation from where the hand points to where it should point. After each step every joint is clamped to its limits, and the reply says whether the solver converged, how large the final error is and how many iterations it took.</p>
