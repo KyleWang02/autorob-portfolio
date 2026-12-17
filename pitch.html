@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draft pitch: a home robot that picks things up · Kyle Wang</title>
+  <meta name="description" content="A draft sample pitch, to be rewritten by Kyle Wang: a small mobile robot with an arm that fetches dropped or out-of-reach things for people with limited mobility.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="site-nav wrap" aria-label="Site">
+      <ul>
+        <li><a class="home" href="index.html">Kyle Wang</a></li>
+        <li><a href="project1.html">Navigation</a></li>
+        <li><a href="project2.html">Pendularm</a></li>
+        <li><a href="project3.html">Forward kinematics</a></li>
+        <li><a href="project4.html">Inverse kinematics</a></li>
+        <li><a href="pitch.html" aria-current="page">Pitch</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap">
+    <p class="draft-note">Draft. This is a sample pitch that Kyle will rewrite in his own words before presenting it.</p>
+    <h1>A robot that picks things up</h1>
+
+    <p>For someone who uses a wheelchair, is recovering from surgery, or cannot bend down safely, a dropped phone or a pill bottle on a high shelf is a real problem. It means waiting for another person, or reaching anyway and risking a fall.</p>
+    <p>I want to build a small robot for the home that fixes this one problem well. You ask it for the thing you dropped or cannot reach. It drives to it, picks it up, and brings it to your hand.</p>
+    <p>Pieces of this already work in my coursework. I have driven a real robot through a maze on a path my planner found from a map. I have moved a real robot arm through a long sequence of motions under my state machine, with software that computes where every link is from the measured joint angles, and that stops the arm when a joint jams. My planner, state machine and kinematics run on my own message-passing runtime.</p>
+    <p>I want to be clear about what is missing. The robot cannot yet see: it has no way to find a dropped object on its own. It cannot yet grasp the varied, awkward things people actually drop. And the driving base and the arm have never been combined into one machine.</p>
+    <p>The planned result is a prototype that does the whole task in real homes, with real users: find the object, pick it up, bring it back, and stop safely whenever a person or pet is in the way.</p>
+    <p>I am asking for $20 million. It would pay for a team with experience in perception, grasping and safety; for building and rebuilding prototype robots; for testing in homes, with occupational therapists and the people who would use it involved from the start; and for the safety review a robot needs before it shares a home with someone vulnerable.</p>
+    <p>Return on that investment would be measured on what matters to users. How often a request ends with the object in the person's hand. How long that takes. How often the robot stops itself safely, and how often a person has to step in. How often people choose to use it once the novelty is gone. And what each robot costs to build, because it only helps people who can afford it.</p>
+
+    <nav class="pager" aria-label="Projects">
+      <a class="prev" href="project4.html"><span>Previous</span>Inverse kinematics</a>
+      <a class="next" href="index.html"><span>Back to</span>All projects</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kyle Wang, EECS 367 / ROB 380, Fall 2026. Set in Inria Sans (SIL Open Font License).</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -3,37 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Project 3: forward kinematics and a Disco Point robot choreography.">
-  <title>Project 3: Forward kinematics · Kyle Wang</title>
+  <title>Forward kinematics: from a simulated arm to a real RX-200 · Kyle Wang</title>
+  <meta name="description" content="Project 3: forward kinematics for any robot described in URDF, a closed-loop state machine that danced a real Trossen RX-200 arm, and the jam detector that mistook friction for a collision.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header wrap"><a class="wordmark" href="index.html">AutoRob portfolio</a></header>
-  <main id="main" class="wrap article">
-    <header class="intro"><p class="eyebrow">Project 3 · Kyle Wang · EECS 367</p><h1>Forward kinematics</h1></header>
-    <section class="article-section" aria-labelledby="video-title">
-      <h2 id="video-title">Disco Point</h2>
-      <figure>
-        <video controls playsinline preload="metadata" poster="media/disco-point.jpg" aria-label="Disco Point robot choreography: four high and low sweeps, two fist pumps, and a return to Ready" aria-describedby="video-caption">
-          <source src="media/disco-point.mp4" type="video/mp4">
-          Your browser does not support embedded video.
-        </video>
-        <figcaption id="video-caption">Silent recording · <a href="media/disco-point.mp4">Open video</a></figcaption>
-      </figure>
-    </section>
-    <section class="article-section explanation" aria-labelledby="robot-title">
-      <h2 id="robot-title">Robot</h2>
-      <p>A custom URDF arm with a rotating base, shoulder, and elbow. A vertical sliding joint adds a small bounce, and a fixed finger makes the pointing direction clear.</p>
-    </section>
-    <section class="article-section explanation" aria-labelledby="motion-title">
-      <h2 id="motion-title">Choreography</h2>
-      <p>A custom FSM alternates high and low points four times, performs two fist pumps, holds a high pose, and returns to Ready. Joints move smoothly between targets, with brief holds during the pointing sequence.</p>
-    </section>
-    <section class="article-section explanation" aria-labelledby="rendering-title">
-      <h2 id="rendering-title">Rendering</h2>
-      <p>Recorded using <code>make demo</code> with this robot and choreography loaded. A separate three.js viewer receives <code>/xform_world</code> from the C++ runtime through a Python TCP/JSON bridge. It draws each link using its column-major world matrix and URDF visual offset.</p>
-    </section>
+  <header class="site-header">
+    <nav class="site-nav wrap" aria-label="Site">
+      <ul>
+        <li><a class="home" href="index.html">Kyle Wang</a></li>
+        <li><a href="project1.html">Navigation</a></li>
+        <li><a href="project2.html">Pendularm</a></li>
+        <li><a href="project3.html" aria-current="page">Forward kinematics</a></li>
+        <li><a href="project4.html">Inverse kinematics</a></li>
+        <li><a href="pitch.html">Pitch</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap">
+    <h1>Forward kinematics</h1>
+    <p class="lede">Forward kinematics turns joint angles into the position of every part of the robot. My implementation first ran on a simulated arm of my own design, then on a real Trossen RX-200 arm, with my state machine driving a 70-state dance.</p>
+
+    <figure class="lead">
+      <video controls playsinline preload="metadata" poster="media/p3-arm.jpg" width="1280" height="720" aria-label="A Trossen RX-200 robot arm unfolding from its cradle and performing a dance driven by Kyle's state machine">
+        <source src="media/p3-arm.mp4" type="video/mp4">
+        <a href="media/p3-arm.mp4">Download the arm video (MP4)</a>
+      </video>
+      <figcaption>The real RX-200, the whole run in one take. My state machine sends the joint targets for the dance itself; the Python motor layer does the slow unfolding at the start and the lowering at the end; my forward kinematics computes the link poses from the measured angles throughout. No sound.</figcaption>
+    </figure>
+
+    <h2>The problem</h2>
+    <p>A robot arm's motors report angles, but to draw the arm, keep it clear of the table or aim it, you need to know where the links and the hand are in space. The robot is described in a URDF file (Unified Robot Description Format), an XML list of links and the joints between them. Each joint has a fixed offset from its parent and an axis it turns about or slides along. Industrial arms run forward kinematics all the time, to show where the arm is and to keep the tool inside a safe zone.</p>
+
+    <h2>How it works</h2>
+    <p>My code reads the URDF and checks it before trusting it: exactly one root link, no cycles, no duplicate names. A bad description is rejected and the last good robot stays loaded. Then it walks down the tree from the root. At each joint it combines the fixed offset with the joint's motion, a rotation stored as a unit quaternion or a slide along the axis, and multiplies that onto the parent's pose. Every link ends up with its pose in the world, published as a 4&times;4 matrix that the viewer uses to draw it.</p>
+    <p>The version I submitted drove a simulated arm with a timed state machine, which works when the arm is always where it was told to be. For the real arm I made the state machine closed-loop. It streams joint targets along a smooth curve that starts and ends at the right speed, reads the measured angles back, moves on only when the arm has actually arrived, and pauses if the measurements are more than half a second old.</p>
+    <p>On the real arm there are three parts. My C++ state machine sends the joint targets. A Python layer, built on the course's RX-200 driver, writes them to the motors 50 times a second, reads back angle, current and supply voltage, and stops the arm when something looks wrong. My forward kinematics turns the measured angles into the link poses drawn in the viewer. All three talk through my runtime from Project 1.</p>
+
+    <h2>What was hard</h2>
+    <p>Telling friction from a collision. The motor layer watches for jams: a joint that is not moving, short of its goal by more than gravity sag explains, and pushing harder than gravity needs. If that lasts 0.10 s, it stops the arm and holds it where it is. On the first full-speed run the arm stopped itself about nine seconds into the dance. The log said the shoulder was not moving, 0.10 rad short of its goal, pushing about 1.5 Nm where gravity needed about 0.8 Nm. Nothing was in the way. A joint starting from rest needs roughly a quarter of a second to break free of static friction, longer than the detector allowed.</p>
+    <p>The fix was to allow more time while dancing: 0.40 s at this speed. A joint pushing above 60% of its stall torque still trips in 0.10 s, so a real blockage is still caught quickly. During the dance's high-five pose the limit is 0.6 s, so a person's tap on the hand does not count as a jam. The run in the video finished with no stop.</p>
+
+    <h2>Replay from the measurements</h2>
+    <div class="replay">
+      <div id="arm-replay"></div>
+      <noscript><p>The replay needs JavaScript. The video above shows the same run.</p></noscript>
+    </div>
+    <p>This is the filmed run drawn again from its log. The measured joint angles were logged about five times a second; the replay smooths between those samples and draws the arm in your browser. It shows what the arm reported, not what it was told to do.</p>
+
+    <h2>The submitted version</h2>
+    <figure>
+      <video controls playsinline preload="metadata" poster="media/disco-point.jpg" width="1280" height="720" aria-label="Simulated custom robot arm with a pointing finger performing the Disco Point routine">
+        <source src="media/disco-point.mp4" type="video/mp4">
+        <a href="media/disco-point.mp4">Download the Disco Point video (MP4)</a>
+      </video>
+      <figcaption>Simulated. The Project 3 submission: an arm I designed in URDF (a turning base, shoulder, elbow, a small sliding joint and a pointing finger) running Disco Point from a timed state machine, drawn from my forward kinematics. No sound.</figcaption>
+    </figure>
+
+    <nav class="pager" aria-label="Projects">
+      <a class="prev" href="project2.html"><span>Previous</span>Pendularm</a>
+      <a class="next" href="project4.html"><span>Next</span>Inverse kinematics</a>
+    </nav>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kyle Wang, EECS 367 / ROB 380, Fall 2026. Set in Inria Sans (SIL Open Font License).</p>
+    </div>
+  </footer>
+  <script src="replay/replay.js" defer></script>
 </body>
 </html>

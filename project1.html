@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Navigation: A* path planning on a real MBot · Kyle Wang</title>
+  <meta name="description" content="Project 1: my A* planner on an occupancy grid, a resumable search inside my own message-passing runtime, and the waypoint spacing that let a real MBot Omni drive the route.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="site-nav wrap" aria-label="Site">
+      <ul>
+        <li><a class="home" href="index.html">Kyle Wang</a></li>
+        <li><a href="project1.html" aria-current="page">Navigation</a></li>
+        <li><a href="project2.html">Pendularm</a></li>
+        <li><a href="project3.html">Forward kinematics</a></li>
+        <li><a href="project4.html">Inverse kinematics</a></li>
+        <li><a href="pitch.html">Pitch</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap">
+    <h1>Navigation</h1>
+    <p class="lede">A path planner for a small wheeled robot, the MBot Omni. Given a map and a goal, my A* search finds a route through free space, and a small adapter turns that route into waypoints the robot's own controller can follow. The video shows the real robot driving a maze on a path from my planner.</p>
+
+    <figure class="lead">
+      <video controls playsinline preload="metadata" poster="media/p1-drive.jpg" width="1280" height="720" aria-label="An MBot Omni robot driving through a small maze along a planned path">
+        <source src="media/p1-drive.mp4" type="video/mp4">
+        <a href="media/p1-drive.mp4">Download the drive video (MP4)</a>
+      </video>
+      <figcaption>The real MBot Omni driving the maze on a route from my planner. No sound.</figcaption>
+    </figure>
+
+    <h2>The problem</h2>
+    <p>A robot that knows where the walls are still has to choose a way through them. The map is an occupancy grid: the floor divided into small squares, each marked free, occupied or unknown. Planning means finding the shortest chain of free squares from the robot to the goal, without stalling the rest of the system while it searches. Delivery robots in warehouses and hospitals plan over stored floor maps in much the same way, with extra layers on top for people and moving carts.</p>
+
+    <h2>How it works</h2>
+    <p>A* explores squares in order of a priority: the steps taken to reach a square plus a guess of the steps still needed. Paths move up, down, left or right, so the guess is the Manhattan distance, squares across plus squares up. It never overestimates, so the first path A* finds to the goal is a shortest one.</p>
+    <p>The course required that ordering to come from my own binary heap, offered as a <code>/heap_sort</code> service on the runtime. Sending every waiting square at every step would be slow, so squares that share a priority sit in one bucket and the service sorts only the distinct priorities. Within a bucket, ties go to the square closer to the goal.</p>
+    <p>The runtime must keep answering other messages during a large search, so the planner works in slices of about 2 ms and then hands control back. The search, the trace back to the start and building the reply can each pause and resume.</p>
+    <p>On the robot, the MBot's own software builds the map and tracks the robot's position (SLAM, simultaneous localization and mapping), and its own path follower drives the wheels. My Python adapter sits between them. It treats unknown space as blocked and grows every obstacle by the robot's radius, 0.0889 m (half its measured 7 in diameter), so the planner can treat the robot as a point. It calls the C++ planner, replaces the grid's staircase of small turns with collision-checked straight segments, and checks the route again on a fresh map before sending it.</p>
+
+    <figure>
+      <img src="media/p1-path.png" width="1280" height="720" alt="Occupancy grid of a test map with the planner's grid path drawn as a staircase of cells and the fewer, evenly spaced waypoints sent to the robot drawn on top" loading="lazy">
+      <figcaption>Test map. The planner's path on the grid, and the waypoints the adapter sends to the robot after straightening it and spacing points along each leg.</figcaption>
+    </figure>
+
+    <h2>What was hard</h2>
+    <p>Waypoint spacing. The MBot's path follower steers toward a point 0.15 m ahead along the path. My first version sent waypoints 0.35 m apart; with gaps wider than the look-ahead, the follower kept aiming at the waypoint the robot was already on, and the robot jiggled in place. Routes with bends now go out with gaps of at most 0.14 m. A clear straight route is sent as just its two ends.</p>
+    <p>A quiet bug, found between submissions: a map cell holding an integer too large for 64 bits became a floating-point number in the JSON parser, my map check rejected it, and the whole new map was ignored while the planner kept using the old one. Such cells now count as blocked. The tests compare every successful path with an independent breadth-first search, over every 3&times;3 obstacle layout, 800 randomized requests and maps up to 1500 by 1500 squares.</p>
+    <p>The planner works from a map. It does not replan or steer around things that move.</p>
+
+    <h2>The whole run</h2>
+    <figure>
+      <video controls playsinline preload="metadata" poster="media/p1-full.jpg" width="1280" height="720" aria-label="Full recording: planning a route in the browser on a laptop, then the MBot Omni driving the maze">
+        <source src="media/p1-full.mp4" type="video/mp4">
+        <a href="media/p1-full.mp4">Download the full recording (MP4)</a>
+      </video>
+      <figcaption>The whole recording: planning the route on the laptop, then the drive shown above. Real robot, no sound.</figcaption>
+    </figure>
+
+    <nav class="pager" aria-label="Projects">
+      <a class="next" href="project2.html"><span>Next</span>Pendularm</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kyle Wang, EECS 367 / ROB 380, Fall 2026. Set in Inria Sans (SIL Open Font License).</p>
+    </div>
+  </footer>
+</body>
+</html>

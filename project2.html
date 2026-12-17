@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pendularm: simulating and controlling a swinging arm · Kyle Wang</title>
+  <meta name="description" content="Project 2: a two- or three-link arm simulated without a physics library, with four numerical integrators, PID control per joint and closed-form inverse kinematics.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="site-nav wrap" aria-label="Site">
+      <ul>
+        <li><a class="home" href="index.html">Kyle Wang</a></li>
+        <li><a href="project1.html">Navigation</a></li>
+        <li><a href="project2.html" aria-current="page">Pendularm</a></li>
+        <li><a href="project3.html">Forward kinematics</a></li>
+        <li><a href="project4.html">Inverse kinematics</a></li>
+        <li><a href="pitch.html">Pitch</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap">
+    <h1>Pendularm</h1>
+    <p class="lede">A simulated arm of two or three links swinging in a vertical plane under gravity. The physics, numerical integration, joint controllers and inverse kinematics are my implementation, with no physics library. In a trial the arm is sent to random targets and the simulator counts how many its hand reaches.</p>
+
+    <figure class="lead">
+      <video controls playsinline preload="metadata" poster="media/p2-arm.jpg" width="1280" height="720" aria-label="Simulated multi-link arm swinging its hand to a series of target points during an inverse kinematics trial">
+        <source src="media/p2-arm.mp4" type="video/mp4">
+        <a href="media/p2-arm.mp4">Download the trial video (MP4)</a>
+      </video>
+      <figcaption>An inverse kinematics trial in my simulator. Everything here is simulated: the arm, gravity and the controller are my Project 2 code. No sound.</figcaption>
+    </figure>
+
+    <h2>The problem</h2>
+    <p>Before a controller drives a real motor, it helps to have a simulator that behaves like the real thing: gravity pulls each link down, and moving one joint shoves on the others. This project builds such a simulator for a planar arm, puts a controller on every joint, and then asks the arm to put its hand on targets. Simulators like this are where engineers try control gains and timesteps before they risk a real arm.</p>
+
+    <h2>How it works</h2>
+    <p>Each link is a uniform rod. For each rod I work out how its centre of mass moves when each joint turns; that table of rates is the rod's Jacobian. From those I build the mass matrix, which says how hard each joint is to accelerate in the current pose, plus the torque gravity puts on each joint and the Coriolis and centrifugal pushes the links exert on each other. Together they give the equation of motion:</p>
+    <p class="equation">mass matrix &times; joint accelerations + Coriolis terms + gravity terms = motor torques</p>
+    <p>Every step I solve that linear system for the accelerations, using Gaussian elimination with pivoting, and an integrator advances time. I implemented four: Euler, midpoint, velocity Verlet and fourth-order Runge&ndash;Kutta (RK4). The default is RK4 with a 1 ms step.</p>
+
+    <figure>
+      <img src="media/p2-integrators.png" width="1600" height="1000" alt="Line chart of the change in total energy over simulated time for the Euler, midpoint, velocity Verlet and RK4 integrators on the same freely swinging two-link arm" loading="lazy">
+      <figcaption>Change in total energy for a two-link arm released from horizontal with no motor torque, using a deliberately large timestep. With no friction the energy should stay constant. Simulated data from my Project 2 code.</figcaption>
+    </figure>
+
+    <p>Each joint has a PID controller: a push proportional to the angle error, to the error accumulated over time, and to the difference between wanted and actual speed (gains 100, 30 and 20). I added no gravity compensation, so the accumulated term slowly grows until it carries the arm's weight. It is capped at &plusmn;100 so that a target the arm cannot hold does not wind it up without limit.</p>
+    <p>Inverse kinematics here has a closed form. For two links, the distance from the shoulder to the target fixes the elbow angle through the law of cosines, and the shoulder angle follows. For three links, the wanted hand angle places the wrist first, and the same two-link solution reaches the wrist. Targets out of reach are refused. A trial picks random joint angles and computes where the hand would be, so every target is reachable; a target counts once the tip has stayed within 5 cm of it for 0.25 s of simulated time.</p>
+
+    <h2>What was hard</h2>
+    <p>Being sure the physics is right. A simulated arm can look plausible and still be wrong, for example when the joints behave as independent pendulums because the coupling terms are missing. My tests rebuild the gravity torques from numerical derivatives of the potential energy, rebuild the Coriolis forces from numerical derivatives of the mass matrix, compare the two-link mass matrix with its textbook formula, and check that an arm swinging freely for 10 simulated seconds keeps its total energy to within 2&times;10<sup>&minus;5</sup> J.</p>
+    <p>Checking that nothing hidden holds the arm up. One test turns the accumulating term off: the arm must then settle more than 0.03 rad below its target, with the motor effort equal to the gravity load. Others check that the cap stops windup and that a target only counts after the tip stays close, with any excursion restarting the clock.</p>
+
+    <nav class="pager" aria-label="Projects">
+      <a class="prev" href="project1.html"><span>Previous</span>Navigation</a>
+      <a class="next" href="project3.html"><span>Next</span>Forward kinematics</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kyle Wang, EECS 367 / ROB 380, Fall 2026. Set in Inria Sans (SIL Open Font License).</p>
+    </div>
+  </footer>
+</body>
+</html>

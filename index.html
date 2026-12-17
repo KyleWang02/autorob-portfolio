@@ -3,19 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Kyle Wang's EECS 367 AutoRob course portfolio.">
-  <title>AutoRob portfolio · Kyle Wang</title>
+  <title>Kyle Wang: robotics projects from AutoRob</title>
+  <meta name="description" content="Four robotics projects by Kyle Wang from EECS 367 / ROB 380 (AutoRob), Fall 2026: path planning on a real MBot, arm simulation, forward kinematics on a real RX-200 arm, and inverse kinematics.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header wrap"><a class="wordmark" href="index.html">AutoRob portfolio</a></header>
+  <header class="site-header">
+    <nav class="site-nav wrap" aria-label="Site">
+      <ul>
+        <li><a class="home" href="index.html" aria-current="page">Kyle Wang</a></li>
+        <li><a href="project1.html">Navigation</a></li>
+        <li><a href="project2.html">Pendularm</a></li>
+        <li><a href="project3.html">Forward kinematics</a></li>
+        <li><a href="project4.html">Inverse kinematics</a></li>
+        <li><a href="pitch.html">Pitch</a></li>
+      </ul>
+    </nav>
+  </header>
+
   <main id="main" class="wrap">
-    <header class="intro"><p class="eyebrow">Kyle Wang · EECS 367</p><h1>Course portfolio</h1></header>
-    <section aria-labelledby="projects-title">
-      <h2 id="projects-title">Projects</h2>
-      <a class="project-row" href="project3.html"><span class="project-number">03</span><h3>Forward kinematics</h3><span aria-hidden="true">→</span></a>
-    </section>
+    <h1>Kyle Wang</h1>
+    <p class="lede">I am a student in EECS 367 / ROB 380, Autonomous Robotics (AutoRob), in Fall 2026. These are four of my projects from the course: a path planner that drove a real robot through a maze, a simulated swinging arm, and the kinematics that tell an arm where its parts are and how to reach a point.</p>
+    <p>The course did not allow ROS, the usual robotics middleware, so Project 1 includes my own message-passing runtime. Programs publish to and subscribe from named topics and call each other's services; outside programs connect over TCP and exchange one line of JSON per message. The same runtime code runs under Projects 3 and 4, and under the real arm in the video below.</p>
+
+    <figure>
+      <video controls playsinline preload="metadata" poster="media/p3-arm.jpg" width="1280" height="720" aria-label="A Trossen RX-200 robot arm on a table performing a dance routine, driven by Kyle's state machine">
+        <source src="media/p3-arm.mp4" type="video/mp4">
+        <a href="media/p3-arm.mp4">Download the arm video (MP4)</a>
+      </video>
+      <figcaption>A real Trossen RX-200 arm running a 70-state dance from my Project 3 state machine, with my forward kinematics computing where each link is. The slow unfolding and lowering at the start and end come from the Python motor layer. Unedited recording, no sound.</figcaption>
+    </figure>
+
+    <h2 id="projects">Projects</h2>
+    <ul class="projects">
+      <li>
+        <a href="project1.html" tabindex="-1" aria-hidden="true"><img src="media/p1-drive.jpg" width="1280" height="720" alt="" loading="lazy"></a>
+        <div>
+          <h3><a href="project1.html">Navigation</a></h3>
+          <p>A* path planning on an occupancy grid, run on a real MBot Omni. My planner finds the route; a small adapter turns it into waypoints the robot's own path follower can drive without stalling.</p>
+        </div>
+      </li>
+      <li>
+        <a href="project2.html" tabindex="-1" aria-hidden="true"><img src="media/p2-arm.jpg" width="1280" height="720" alt="" loading="lazy"></a>
+        <div>
+          <h3><a href="project2.html">Pendularm</a></h3>
+          <p>A two- or three-link arm swinging under gravity, simulated without a physics library. My implementation covers the equations of motion, four numerical integrators, a PID controller and closed-form inverse kinematics.</p>
+        </div>
+      </li>
+      <li>
+        <a href="project3.html" tabindex="-1" aria-hidden="true"><img src="media/disco-point.jpg" width="1280" height="720" alt="" loading="lazy"></a>
+        <div>
+          <h3><a href="project3.html">Forward kinematics</a></h3>
+          <p>From joint angles to the position of every link, for any robot described in a URDF file. It ran first on a simulated arm I designed, then on a real RX-200, with a closed-loop state machine and a jam detector I had to retune for static friction.</p>
+        </div>
+      </li>
+      <li>
+        <a href="project4.html" tabindex="-1" aria-hidden="true"><img src="media/p4-ik.jpg" width="1280" height="720" alt="" loading="lazy"></a>
+        <div>
+          <h3><a href="project4.html">Inverse kinematics</a></h3>
+          <p>Given where the hand should be, find joint angles that put it there. Two iterative solvers that work on any chain in a URDF and report whether they converged. Shown on the RX-200 model; not yet run on the real arm.</p>
+        </div>
+      </li>
+    </ul>
+
+    <h2 id="ai">How I used AI</h2>
+    <p>AI tools helped build these projects, including the arm dance.</p>
+    <div class="to-write">
+      <p>To be written by Kyle: how I used AI tools on these projects, and which parts I designed and checked myself.</p>
+    </div>
+
+    <h2 id="pitch">Pitch</h2>
+    <p>A draft of a pitch for a home robot that picks up and fetches things for people with limited mobility, starting from these projects: <a href="pitch.html">read the draft pitch</a>.</p>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kyle Wang, EECS 367 / ROB 380, Fall 2026. Set in Inria Sans (SIL Open Font License).</p>
+    </div>
+  </footer>
 </body>
 </html>

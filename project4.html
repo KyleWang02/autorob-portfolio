@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inverse kinematics: Jacobian solvers for any URDF chain · Kyle Wang</title>
+  <meta name="description" content="Project 4: inverse kinematics for any joint chain in a URDF, with Jacobian transpose and damped pseudoinverse solvers, shown on the RX-200 model. Not yet run on the real arm.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="site-nav wrap" aria-label="Site">
+      <ul>
+        <li><a class="home" href="index.html">Kyle Wang</a></li>
+        <li><a href="project1.html">Navigation</a></li>
+        <li><a href="project2.html">Pendularm</a></li>
+        <li><a href="project3.html">Forward kinematics</a></li>
+        <li><a href="project4.html" aria-current="page">Inverse kinematics</a></li>
+        <li><a href="pitch.html">Pitch</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap">
+    <h1>Inverse kinematics</h1>
+    <p class="lede">Inverse kinematics works backward from where the hand should be to joint angles that put it there. My solver works on any chain of joints in a URDF and has two methods for stepping toward an answer. The demo is the RX-200 model only. This code has not run on the real arm.</p>
+
+    <figure class="lead">
+      <video controls playsinline preload="metadata" poster="media/p4-ik.jpg" width="1280" height="720" aria-label="Model of the RX-200 arm moving its hand to target poses computed by the inverse kinematics solver">
+        <source src="media/p4-ik.mp4" type="video/mp4">
+        <a href="media/p4-ik.mp4">Download the inverse kinematics video (MP4)</a>
+      </video>
+      <figcaption>Simulated. A model of the RX-200, with joint angles solved by my Project 4 code and drawn with my forward kinematics. Not the real arm. No sound.</figcaption>
+    </figure>
+
+    <h2>The problem</h2>
+    <p>Forward kinematics goes from angles to positions and always has exactly one answer. The reverse can have no answer, one, or many, and an arbitrary arm may have no tidy formula like the one in Project 2. The usual approach is iterative: from the current angles, take a small step that reduces the distance between hand and target, and repeat. Inverse kinematics is how a robot turns &ldquo;put the gripper here&rdquo; into motor commands, in picking cells, camera rigs and surgical robots alike.</p>
+
+    <h2>How it works</h2>
+    <p>Each step starts from the Jacobian: for every joint, how fast the hand would move and turn if only that joint moved. For a turning joint, the hand's velocity is the joint's axis crossed with the line from the joint to the hand. My code builds this in the base frame for any chain it finds in the URDF, sliding joints included.</p>
+    <p>The simpler method, Jacobian transpose, moves each joint in proportion to how much its motion lines up with the remaining error. A small enough step always reduces the error, unless the arm is in a pose where no joint motion helps at all, but it can be slow. The damped pseudoinverse instead asks which small change of all joints together best removes the error, with a damping term <em>d</em> that keeps steps from blowing up:</p>
+    <p class="equation">step = J<sup>T</sup> (J J<sup>T</sup> + <i>d</i><sup>2</sup> I)<sup>&minus;1</sup> error</p>
+    <p>Here J is the Jacobian and J<sup>T</sup> its transpose. An arm is singular when it loses a direction it can move in, for example when fully stretched out; there the plain inverse does not exist. I compute this step with one-sided Jacobi rotations, which turn the Jacobian's rows until they are at right angles to each other. That makes the matrix to invert diagonal, so each direction of hand motion is handled separately. Damping adds <i>d</i><sup>2</sup> to every diagonal entry and keeps it above zero; with damping off, directions the arm cannot move in are simply skipped.</p>
+    <p>The target can be a position only, or a position and an orientation. The orientation error is the shortest rotation from where the hand points to where it should point. After each step every joint is clamped to its limits, and the reply says whether the solver converged, how large the final error is and how many iterations it took.</p>
+
+    <h2>What was hard</h2>
+    <p>The awkward cases, each of which has its own test. Half turns: when the hand needs to turn half a full turn, the error rotation is near 180&deg;, where the rotation angle is easy to get wrong. I compute it with a two-argument arctangent, which stays precise near both 0&deg; and 180&deg;, and a test checks the solver reaches a half-turn target.</p>
+    <p>Unreachable targets: the solver must stop at its iteration limit, keep every joint within its limits, and report the error measured at the angles it actually returns. One test checks that number to within 0.0001, and another checks that the error is measured again after the last allowed step.</p>
+    <p>Sliding-joint scale: a turning joint's axis is scaled to length one, but a sliding joint's axis keeps the length written in the URDF, so the Jacobian has to scale that joint's motion exactly as forward kinematics does.</p>
+
+    <nav class="pager" aria-label="Projects">
+      <a class="prev" href="project3.html"><span>Previous</span>Forward kinematics</a>
+      <a class="next" href="pitch.html"><span>Next</span>Pitch (draft)</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kyle Wang, EECS 367 / ROB 380, Fall 2026. Set in Inria Sans (SIL Open Font License).</p>
+    </div>
+  </footer>
+</body>
+</html>
