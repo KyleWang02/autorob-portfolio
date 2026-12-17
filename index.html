@@ -25,7 +25,7 @@
   <main id="main" class="wrap">
     <h1>Kyle Wang</h1>
     <p class="lede">I am a student in EECS 367 / ROB 380, Autonomous Robotics (AutoRob), in Fall 2026. These are four of my projects from the course: a path planner that drove a real robot through a maze, a simulated swinging arm, and the kinematics that tell an arm where its parts are and how to reach a point.</p>
-    <p>The course did not allow ROS, the software most robots use to pass messages between programs, so I have my own version from Project 1. The same code runs under Projects 3 and 4, and under the real arm in the video below.</p>
+    <p>The course did not allow ROS, software many robots use to pass messages between programs, so Project 1 includes a small message-passing runtime of my own. The same code runs under Projects 3 and 4, and under the real arm in the video below.</p>
 
     <figure>
       <video controls playsinline preload="metadata" poster="media/p3-arm.jpg" width="1280" height="720" aria-label="A Trossen RX-200 robot arm on a table performing a dance routine, driven by Kyle's state machine">
@@ -41,11 +41,11 @@
         <a href="project1.html" tabindex="-1" aria-hidden="true"><img src="media/p1-drive.jpg" width="1280" height="720" alt="" loading="lazy"></a>
         <div>
           <h3><a href="project1.html">Navigation</a></h3>
-          <p>A* path planning on an occupancy grid, run on a real MBot Omni. My planner finds the route; a small adapter turns it into waypoints the robot's own path follower can drive without stalling.</p>
+          <p>A* path planning on an occupancy grid, run on a real MBot Omni. My planner finds the route; a small adapter turns it into waypoints the robot’s own path follower can drive without stalling.</p>
         </div>
       </li>
       <li>
-        <a href="project2.html" tabindex="-1" aria-hidden="true"><img src="media/p2-arm.jpg" width="1280" height="720" alt="" loading="lazy"></a>
+        <a href="project2.html" tabindex="-1" aria-hidden="true"><img src="media/p2-still.jpg" width="1280" height="720" alt="" loading="lazy"></a>
         <div>
           <h3><a href="project2.html">Pendularm</a></h3>
           <p>A two- or three-link arm swinging under gravity, simulated without a physics library. My implementation covers the equations of motion, four numerical integrators, a PID controller and closed-form inverse kinematics.</p>
@@ -59,7 +59,7 @@
         </div>
       </li>
       <li>
-        <a href="project4.html" tabindex="-1" aria-hidden="true"><img src="media/p4-ik.jpg" width="1280" height="720" alt="" loading="lazy"></a>
+        <a href="project4.html" tabindex="-1" aria-hidden="true"><img src="media/p4-still.jpg" width="1280" height="720" alt="" loading="lazy"></a>
         <div>
           <h3><a href="project4.html">Inverse kinematics</a></h3>
           <p>Given where the hand should be, find joint angles that put it there. Two iterative solvers that work on any chain in a URDF and report whether they converged. Shown on the RX-200 model; not yet run on the real arm.</p>

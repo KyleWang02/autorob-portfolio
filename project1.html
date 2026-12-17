@@ -24,7 +24,7 @@
 
   <main id="main" class="wrap">
     <h1>Navigation</h1>
-    <p class="lede">A path planner for a small wheeled robot, the MBot Omni. Given a map and a goal, my A* search finds a route through free space, and a small adapter turns that route into waypoints the robot's own controller can follow. The video shows the real robot driving a maze on a path from my planner.</p>
+    <p class="lede">A path planner for a small wheeled robot, the MBot Omni. Given a map and a goal, my A* search finds a route through free space, and a small adapter turns that route into waypoints the robot’s own controller can follow. The video shows the real robot driving a maze on a path from my planner.</p>
 
     <figure class="lead">
       <video controls playsinline preload="metadata" poster="media/p1-drive.jpg" width="1280" height="720" aria-label="An MBot Omni robot driving through a small maze along a planned path">
@@ -40,17 +40,17 @@
     <h2>How it works</h2>
     <p>A* explores squares in order of a priority: the steps taken to reach a square plus a guess of the steps still needed. Paths move up, down, left or right, so the guess is the Manhattan distance, squares across plus squares up. It never overestimates, so the first path A* finds to the goal is a shortest one.</p>
     <p>The course required that ordering to come from my own binary heap, offered as a <code>/heap_sort</code> service on the runtime. Sending every waiting square at every step would be slow, so squares that share a priority sit in one bucket and the service sorts only the distinct priorities. Within a bucket, ties go to the square closer to the goal.</p>
-    <p>The runtime must keep answering other messages during a large search, so the planner works in slices of about 2 ms and then hands control back. The search, the trace back to the start and building the reply can each pause and resume.</p>
-    <p>On the robot, the MBot's own software builds the map and tracks the robot's position (SLAM, simultaneous localization and mapping), and its own path follower drives the wheels. My Python adapter sits between them. It treats unknown space as blocked and grows every obstacle by the robot's radius, 0.0889 m (half its measured 7 in diameter), so the planner can treat the robot as a point. It calls the C++ planner, replaces the grid path's right-angle turns with collision-checked straight segments where there is room, and checks the route again on a fresh map before sending it.</p>
+    <p>The runtime must keep answering other messages during a large search, so the planner works in slices of about 2&nbsp;ms and then hands control back. The search, the trace back to the start and building the reply can each pause and resume.</p>
+    <p>On the robot, the MBot’s own software builds the map and tracks the robot’s position (SLAM, simultaneous localization and mapping), and its own path follower drives the wheels. My Python adapter sits between them. It treats unknown space as blocked and grows every obstacle by the robot’s radius, 0.0889&nbsp;m (half its measured 7&nbsp;in diameter), so the planner can treat the robot as a point. It calls the C++ planner, replaces the grid path’s right-angle turns with collision-checked straight segments where there is room, and checks the route again on a fresh map before sending it.</p>
 
     <figure class="narrow">
       <img src="media/p1-path.png" width="1600" height="1380" alt="Occupancy grid of a test map with the planner's grid path drawn as horizontal and vertical runs and the fewer, evenly spaced waypoints sent to the robot drawn on top" loading="lazy">
-      <figcaption>A 2.5 by 2 m test map, not the lab's. The planner's path covers 138 grid cells; after straightening it, the adapter sends 25 waypoints, at most 0.14 m apart.</figcaption>
+      <figcaption>A 2.5 by 2&nbsp;m test map, not the lab’s. The planner’s path covers 138 grid cells; after straightening it, the adapter sends 25 waypoints, at most 0.14&nbsp;m apart.</figcaption>
     </figure>
 
     <h2>What was hard</h2>
-    <p>Waypoint spacing. The MBot's path follower steers toward a point 0.15 m ahead along the path. My first version sent waypoints 0.35 m apart; with gaps wider than the look-ahead, the follower kept aiming at the waypoint the robot was already on, and the robot jiggled in place. Routes with bends now go out with gaps of at most 0.14 m. A clear straight route is sent as just its two ends.</p>
-    <p>A quiet bug, found between submissions: a map cell holding an integer too large for 64 bits became a floating-point number in the JSON parser, my map check rejected it, and the whole new map was ignored while the planner kept using the old one. Such cells now count as blocked. The tests compare every successful path with an independent breadth-first search, over every 3&times;3 obstacle layout, 800 randomized requests and maps up to 1500 by 1500 squares.</p>
+    <p>Waypoint spacing. The MBot’s path follower steers toward a point 0.15&nbsp;m ahead along the path. My first version sent waypoints 0.35&nbsp;m apart; with gaps wider than the look-ahead, the follower kept aiming at the waypoint the robot was already on, and the robot jiggled in place. Routes with bends now go out with gaps of at most 0.14&nbsp;m. A clear straight route is sent as just its two ends.</p>
+    <p>A quiet bug, found between submissions: one map cell holding a number too large for a 64-bit integer made my code reject the whole new map, and the planner kept using the old one. A robot could then plan around walls that had moved. Such cells now count as blocked. The tests compare every successful path with an independent breadth-first search, over every 3&times;3 obstacle layout, 800 randomized requests and maps up to 1500 by 1500 squares.</p>
     <p>The planner works from a map. It does not replan or steer around things that move.</p>
 
     <h2>The whole run</h2>
@@ -59,7 +59,7 @@
         <source src="media/p1-full.mp4" type="video/mp4">
         <a href="media/p1-full.mp4">Download the full recording (MP4)</a>
       </video>
-      <figcaption>The whole recording: planning the route on the laptop, then the drive; its last nine seconds are the clip at the top. The robot's network address is blurred. Real robot, no sound.</figcaption>
+      <figcaption>The whole recording: planning the route on the laptop, then the drive; its last nine seconds are the clip at the top. The robot’s network address is blurred. Real robot, no sound.</figcaption>
     </figure>
 
     <nav class="pager" aria-label="Projects">
