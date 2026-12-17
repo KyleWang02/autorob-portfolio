@@ -31,7 +31,7 @@
         <source src="media/p3-arm.mp4" type="video/mp4">
         <a href="media/p3-arm.mp4">Download the arm video (MP4)</a>
       </video>
-      <figcaption>The real RX-200, the whole dance in one take. My state machine sends the joint targets for the dance itself; the Python motor layer does the slow unfolding at the start; my forward kinematics computes the link poses from the measured angles throughout. No sound.</figcaption>
+      <figcaption>The real RX-200, the whole dance in one take. My state machine sends the joint targets for the dance itself; the Python motor layer does the slow unfolding at the start; the laptop shows the arm as my forward kinematics computes it, live, from the measured angles. No sound.</figcaption>
     </figure>
 
     <h2>The problem</h2>
@@ -39,12 +39,12 @@
 
     <h2>How it works</h2>
     <p>My code reads the URDF and checks it before trusting it: exactly one root link, no cycles, no duplicate names. A bad description is rejected and the last good robot stays loaded. Then it walks down the tree from the root. At each joint it combines the fixed offset with the joint's motion, a rotation stored as a unit quaternion or a slide along the axis, and multiplies that onto the parent's pose. Every link ends up with its pose in the world, published as a 4&times;4 matrix that the viewer uses to draw it.</p>
-    <p>The version I submitted drove a simulated arm with a timed state machine, which works when the arm is always where it was told to be. For the real arm I made the state machine closed-loop. It streams joint targets along a smooth curve that starts and ends at the right speed, reads the measured angles back, moves on only when the arm has actually arrived, and pauses if the measurements are more than half a second old.</p>
+    <p>The dance is a state machine: a list of poses, each with a rule for when to move on to the next. The version I submitted ran on a timer with a simulated arm, which works when the arm is always where it was told to be. For the real arm I made the state machine closed-loop. It streams joint targets along a smooth curve that starts and ends at the right speed, reads the measured angles back, moves on only when the arm has actually arrived, and pauses if the measurements are more than half a second old.</p>
     <p>On the real arm there are three parts. My C++ state machine sends the joint targets. A Python layer, built on the course's RX-200 driver, writes them to the motors 50 times a second, reads back angle, current and supply voltage, and stops the arm when something looks wrong. My forward kinematics turns the measured angles into the link poses drawn in the viewer. All three talk through my runtime from Project 1.</p>
 
     <h2>What was hard</h2>
     <p>Telling friction from a collision. The motor layer watches for jams: a joint that is not moving, short of its goal by more than gravity sag explains, and pushing harder than gravity needs. If that lasts 0.10 s, it stops the arm and holds it where it is. On the first full-speed run the arm stopped itself about nine seconds into the dance. The log said the shoulder was not moving, 0.10 rad short of its goal, pushing about 1.5 Nm where gravity needed about 0.8 Nm. Nothing was in the way. A joint starting from rest needs roughly a quarter of a second to break free of static friction, longer than the detector allowed.</p>
-    <p>The fix was to allow more time while dancing: 0.40 s at this speed. A joint pushing above 60% of its stall torque still trips in 0.10 s, so a real blockage is still caught quickly. During the dance's high-five pose the limit is 0.6 s, so a person's tap on the hand does not count as a jam. The run in the video finished with no stop.</p>
+    <p>The fix was to allow more time while dancing: 0.40 s at this speed. A joint pushing above 60% of its stall torque, the most its motor can give, still trips in 0.10 s, so a real blockage is still caught quickly. During the dance's high-five pose the limit is 0.6 s, so a person's tap on the hand does not count as a jam. The run in the video finished with no stop.</p>
 
     <h2>Replay from the measurements</h2>
     <div class="replay">

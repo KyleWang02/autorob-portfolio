@@ -31,7 +31,7 @@
         <source src="media/p4-ik.mp4" type="video/mp4">
         <a href="media/p4-ik.mp4">Download the inverse kinematics video (MP4)</a>
       </video>
-      <figcaption>RX-200 model, not the real arm. Each frame is a solver guess, shown at ten per second, not a path the arm would follow. To get within 1 mm of four target positions, the Jacobian transpose (step 6) took 28, 18, 32 and 37 iterations; the damped pseudoinverse (step 1, damping 0.05) took 3, 5, 5 and 5. No sound.</figcaption>
+      <figcaption>RX-200 model, not the real arm. Each frame is one solver guess, not a path the arm would follow. To get within 1 mm of four targets, the Jacobian transpose (left) took 18 to 37 guesses and the damped pseudoinverse (right) took 3 to 5. No sound.</figcaption>
     </figure>
 
     <h2>The problem</h2>

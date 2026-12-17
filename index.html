@@ -25,7 +25,7 @@
   <main id="main" class="wrap">
     <h1>Kyle Wang</h1>
     <p class="lede">I am a student in EECS 367 / ROB 380, Autonomous Robotics (AutoRob), in Fall 2026. These are four of my projects from the course: a path planner that drove a real robot through a maze, a simulated swinging arm, and the kinematics that tell an arm where its parts are and how to reach a point.</p>
-    <p>The course did not allow ROS, the usual robotics middleware, so Project 1 includes my own message-passing runtime. Programs publish to and subscribe from named topics and call each other's services; outside programs connect over TCP and exchange one line of JSON per message. The same runtime code runs under Projects 3 and 4, and under the real arm in the video below.</p>
+    <p>The course did not allow ROS, the software most robots use to pass messages between programs, so I have my own version from Project 1. The same code runs under Projects 3 and 4, and under the real arm in the video below.</p>
 
     <figure>
       <video controls playsinline preload="metadata" poster="media/p3-arm.jpg" width="1280" height="720" aria-label="A Trossen RX-200 robot arm on a table performing a dance routine, driven by Kyle's state machine">
@@ -52,10 +52,10 @@
         </div>
       </li>
       <li>
-        <a href="project3.html" tabindex="-1" aria-hidden="true"><img src="media/disco-point.jpg" width="1280" height="720" alt="" loading="lazy"></a>
+        <a href="project3.html" tabindex="-1" aria-hidden="true"><img src="media/p3-still.jpg" width="1280" height="720" alt="" loading="lazy"></a>
         <div>
           <h3><a href="project3.html">Forward kinematics</a></h3>
-          <p>From joint angles to the position of every link, for any robot described in a URDF file. It ran first on a simulated arm I designed, then on a real RX-200, with a closed-loop state machine and a jam detector I had to retune for static friction.</p>
+          <p>From joint angles to the position of every link, for any robot described in a URDF file. It ran first on a simulated arm I designed, then on a real RX-200, where I had to retune the check that stops the arm when a joint jams.</p>
         </div>
       </li>
       <li>
