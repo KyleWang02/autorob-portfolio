@@ -24,14 +24,14 @@
 
   <main id="main" class="wrap">
     <h1>Pendularm</h1>
-    <p class="lede">A simulated arm of two or three links swinging in a vertical plane under gravity. The physics, numerical integration, joint controllers and inverse kinematics are my implementation, with no physics library. In a trial the arm is sent to random targets and the simulator counts how many its hand reaches.</p>
+    <p class="lede">A simulated arm of two or three links swinging in a vertical plane under gravity. The physics, numerical integration, joint controllers and inverse kinematics are all in the project&rsquo;s own code, with no physics library.</p>
 
     <figure class="lead">
-      <video controls playsinline preload="metadata" poster="media/p2-arm.jpg" width="1280" height="720" aria-label="Simulated multi-link arm swinging its hand to a series of target points during an inverse kinematics trial">
+      <video controls playsinline preload="metadata" poster="media/p2-arm.jpg" width="1280" height="720" aria-label="Simulated two-link arm swinging freely with its motors off, then being caught and moved through three poses by its controller">
         <source src="media/p2-arm.mp4" type="video/mp4">
-        <a href="media/p2-arm.mp4">Download the trial video (MP4)</a>
+        <a href="media/p2-arm.mp4">Download the Pendularm video (MP4)</a>
       </video>
-      <figcaption>Simulated three-link arm under PID control (RK4, 1&nbsp;ms step), shown in real time. A target counts once the tip stays within 5&nbsp;cm for 0.25&nbsp;s. This run reached three in 18.3&nbsp;s; six logged 20-second runs reached between one and four. No sound.</figcaption>
+      <figcaption>Simulated two-link arm with no friction, in real time. With the motors off it swings freely. Then my PID controller catches it and moves it through three poses; the faint outline shows where it is headed. The gains here are 400, 100 and 60, higher than the defaults described below. No sound.</figcaption>
     </figure>
 
     <h2>The problem</h2>
@@ -40,15 +40,15 @@
     <h2>How it works</h2>
     <p>Each link is a uniform rod. For each rod I work out how its center of mass moves when each joint turns; that table of rates is the rod’s Jacobian. From those I build the mass matrix, which says how hard each joint is to accelerate in the current pose, plus the torque gravity puts on each joint and the Coriolis and centrifugal pushes the links exert on each other. Together they give the equation of motion:</p>
     <p class="equation">mass&nbsp;matrix &times; joint&nbsp;accelerations + Coriolis&nbsp;terms + gravity&nbsp;terms =&nbsp;motor&nbsp;torques</p>
-    <p>Every step I solve that linear system for the accelerations, using Gaussian elimination with pivoting, and an integrator advances time. I implemented four: Euler, midpoint, velocity Verlet and fourth-order Runge&ndash;Kutta (RK4). The default is RK4 with a 1&nbsp;ms step.</p>
+    <p>Every step I solve that linear system for the accelerations, using Gaussian elimination with pivoting, and an integrator advances time. The code has four to choose from: Euler, midpoint, velocity Verlet and fourth-order Runge&ndash;Kutta (RK4). The default is RK4 with a 1&nbsp;ms step.</p>
 
     <figure class="narrow">
       <img src="media/p2-integrators.png" width="1600" height="1000" alt="Line chart of the change in total energy over simulated time for the Euler, midpoint, velocity Verlet and RK4 integrators on the same freely swinging two-link arm" loading="lazy">
       <figcaption>Energy change of a frictionless two-link arm released from horizontal, with a deliberately large 20&nbsp;ms step. It should stay at zero. After 15&nbsp;s, RK4 had lost 0.11&nbsp;J, midpoint had gained 0.77&nbsp;J and Verlet had lost 3.1&nbsp;J, while Euler’s error peaked at 55&nbsp;J. Simulated data from my Project 2 code.</figcaption>
     </figure>
 
-    <p>Each joint has a PID controller: a push proportional to the angle error, to the error accumulated over time, and to the difference between wanted and actual speed (gains 100, 30 and 20). I added no gravity compensation, so the accumulated term slowly grows until it carries the arm’s weight. The accumulated error is capped at &plusmn;100&nbsp;rad&middot;s, so a target the arm cannot hold does not wind it up without limit.</p>
-    <p>Inverse kinematics here has a closed form. For two links, the distance from the shoulder to the target fixes the elbow angle through the law of cosines, and the shoulder angle follows. For three links, the wanted hand angle places the wrist first, and the same two-link solution reaches the wrist. Targets out of reach are refused. A trial picks random joint angles and computes where the hand would be, so every target is reachable. With these gains and no gravity compensation, the arm overshoots, and in the six logged runs a target took anywhere from about 3 to 13&nbsp;seconds.</p>
+    <p>Each joint has a PID controller: a push proportional to the angle error, to the error accumulated over time, and to the difference between wanted and actual speed (default gains 100, 30 and 20). I added no gravity compensation, so the accumulated term slowly grows until it carries the arm’s weight. The accumulated error is capped at &plusmn;100&nbsp;rad&middot;s, so a target the arm cannot hold does not wind it up without limit.</p>
+    <p>Inverse kinematics here has a closed form. For two links, the distance from the shoulder to the target fixes the elbow angle through the law of cosines, and the shoulder angle follows. For three links, the wanted hand angle places the wrist first, and the same two-link solution reaches the wrist. Targets out of reach are refused. A trial sends the arm to random targets and counts how many its hand reaches. Each target comes from random joint angles, so it is always reachable, and it counts once the tip has stayed within 5&nbsp;cm of it for 0.25&nbsp;s. With the default gains and no gravity compensation, the arm overshoots: six logged 20-second trials of the three-link arm reached between one and four targets each, at about 3 to 13&nbsp;seconds per target.</p>
 
     <h2>What was hard</h2>
     <p>Being sure the physics is right. A simulated arm can look plausible and still be wrong, for example when the joints behave as independent pendulums because the coupling terms are missing. My tests rebuild the gravity torques from numerical derivatives of the potential energy, rebuild the Coriolis forces from numerical derivatives of the mass matrix, compare the two-link mass matrix with its textbook formula, and check that an arm swinging freely for 10 simulated seconds keeps its total energy to within 2&times;10<sup>&minus;5</sup> J.</p>

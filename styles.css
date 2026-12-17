@@ -243,16 +243,6 @@ figcaption {
   line-height: 1.55;
 }
 
-/* Placeholder for Kyle's own text */
-
-.to-write {
-  max-width: var(--measure);
-  margin: 1.4em 0;
-  padding: 18px 22px;
-  border: 2px dashed var(--muted);
-  color: var(--muted);
-}
-.to-write p { margin: 0; }
 
 .draft-note {
   max-width: var(--measure);

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Draft pitch: a home robot that picks things up · Kyle Wang</title>
-  <meta name="description" content="A draft sample pitch, to be rewritten by Kyle Wang: a small mobile robot with an arm that fetches dropped or out-of-reach things for people with limited mobility.">
+  <title>Draft pitch: a robot that dances for you · Kyle Wang</title>
+  <meta name="description" content="A draft pitch by Kyle Wang: a robot arm on wheels that drives up to you, dances, and picks up your socks in between.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -24,16 +24,17 @@
 
   <main id="main" class="wrap">
     <p class="draft-note">Draft. This is a sample pitch that I will rewrite in my own words before presenting it.</p>
-    <h1>A robot that picks things up</h1>
+    <h1>A robot that dances for you</h1>
 
-    <p>For someone who uses a wheelchair, is recovering from surgery, or cannot bend down safely, a dropped phone or a pill bottle on a high shelf is a real problem. It means waiting for another person, or reaching anyway and risking a fall.</p>
-    <p>I want to build a small robot for the home that fixes this one problem well. You ask it for the thing you dropped or cannot reach. It drives to it, picks it up, and brings it to your hand.</p>
-    <p>Pieces of this already work in my coursework. I have driven a real robot through a maze on a path my planner found from a map. I have moved a real robot arm through a long sequence of motions under my state machine, with software that computes where every link is from the measured joint angles. The software that drives the motors also watches for jammed joints, which I have tested in simulation. My planner, state machine and kinematics run on my own message-passing runtime.</p>
-    <p>I want to be clear about what is missing. The robot cannot yet see: it has no way to find a dropped object on its own. It cannot yet grasp the varied, awkward things people actually drop. My code for reaching a chosen point has only run on a model of the arm, and my planner does not yet react to people or pets that move. The driving base and the arm have never been combined into one machine.</p>
-    <p>The first step is small: put an arm on a driving base and have it fetch one known object from a known place in a lab. Finding objects, grasping different shapes and working around people come after that.</p>
-    <p>The planned result is a prototype that does the whole task in real homes, with real users: find the object, pick it up, bring it back, and stop safely whenever a person or pet is in the way.</p>
-    <p>I am asking for $20&nbsp;million. It would pay for a team with experience in perception, grasping and safety; for building and rebuilding prototype robots; for testing in homes, with occupational therapists and the people who would use it involved from the start; and for the safety review a robot needs before it shares a home with someone vulnerable.</p>
-    <p>The financial return would have to come from selling or renting the robot, and who pays, whether families, clinics or insurers, is something the home tests need to answer. Before that, I would measure progress on what matters to users. How often a request ends with the object in the person’s hand. How long that takes. How often the robot stops itself safely, and how often a person has to step in. How often people choose to use it once the novelty is gone. And what each robot costs to build, because it only helps people who can afford it.</p>
+    <p>People are too online. We sit in the same room and send each other videos of strangers having fun. I think what many of us need right now is something in the room that is happy to see us and cannot be scrolled past.</p>
+    <p>So I want to build a robot arm on wheels that drives up to you and dances. That is the main feature. You come home after a bad day, it rolls out of its corner, does its routine, and holds up its hand for a high five. If you have friends, it is great at parties. If you do not have friends, it is perfect. It is never busy, it never leaves you on read, and it already knows all the moves.</p>
+    <p>Between dances it can pick things up. Socks, the remote, the phone you dropped because you were on it too much. This is also how you explain the purchase to your roommates.</p>
+    <p>I already have both halves. A real robot arm has done my 70-state dance on a table, high five included. A small wheeled robot has driven through a maze on a path from my planner. They have not met yet. Introducing them is the first step: put an arm on a driving base, have it cross a room, and have it dance without tipping over.</p>
+    <p>Some honesty about the rest. Today the dance is memorized. The robot cannot see you, cannot hear the music, and would happily perform for a wall. My code for reaching a chosen point has only run on a model of the arm, so the socks are safe for now.</p>
+    <p>The planned result is a robot that finds you, dances to whatever you are playing, takes requests, tidies up a little, and stops the moment a person or a pet gets in the way. The cat will have opinions.</p>
+    <p>I am asking for $20&nbsp;million. It would pay for people who are better than I am at robot vision and grasping, a lot of prototypes, proper safety testing (this is a moving arm in someone&rsquo;s living room), and one choreographer.</p>
+    <p>The money would come back from selling it to people at home and renting it out for parties, dorms and anywhere else that could use cheering up. I do not know yet which of those pays best, so finding out comes first. I would measure a few simple things. Do people smile? Do they put the phone down while it dances? Do they still ask for a dance in the second month, once the novelty is gone? How often does someone have to rescue it from under the couch? And the one investors care about: do sales and rentals bring in more than the robots cost to build and repair?</p>
+    <p>The best sign of all would be people inviting someone over to see it. Then they have a friend, and I have a second customer.</p>
 
     <nav class="pager" aria-label="Projects">
       <a class="prev" href="project4.html"><span>Previous</span>Inverse kinematics</a>

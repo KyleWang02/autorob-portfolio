@@ -15,7 +15,7 @@ python3 -m http.server 8783   # then open http://localhost:8783/
 ## Contents
 
 - `index.html`, `project1.html` to `project4.html`, `pitch.html`, `styles.css`
-- `media/`: videos (H.264 MP4, 1280x720, no sound) with JPEG posters, and figures
+- `media/`: videos (H.264 MP4, 1280x720; only the arm video, `p3-arm.mp4`, has sound) with JPEG posters, and figures
 - `replay/`: the in-browser replay of the measured arm run on the Project 3 page
 - `fonts/`: Inria Sans Regular, Italic and Bold, converted unchanged from the OpenType files to WOFF2
 

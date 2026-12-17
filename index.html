@@ -32,7 +32,7 @@
         <source src="media/p3-arm.mp4" type="video/mp4">
         <a href="media/p3-arm.mp4">Download the arm video (MP4)</a>
       </video>
-      <figcaption>A real Trossen RX-200 arm running a 70-state dance from my Project 3 state machine, with my forward kinematics computing where each link is. The slow unfolding at the start comes from the Python motor layer. Unedited recording, no sound.</figcaption>
+      <figcaption>A real Trossen RX-200 arm running a 70-state dance from my Project 3 state machine, with my forward kinematics computing where each link is. The slow unfolding at the start comes from the Python motor layer. Unedited recording.</figcaption>
     </figure>
 
     <h2 id="projects">Projects</h2>
@@ -48,7 +48,7 @@
         <a href="project2.html" tabindex="-1" aria-hidden="true"><img src="media/p2-still.jpg" width="1280" height="720" alt="" loading="lazy"></a>
         <div>
           <h3><a href="project2.html">Pendularm</a></h3>
-          <p>A two- or three-link arm swinging under gravity, simulated without a physics library. My implementation covers the equations of motion, four numerical integrators, a PID controller and closed-form inverse kinematics.</p>
+          <p>A two- or three-link arm swinging under gravity, simulated without a physics library. The code covers the equations of motion, four numerical integrators, a PID controller and closed-form inverse kinematics.</p>
         </div>
       </li>
       <li>
@@ -68,13 +68,13 @@
     </ul>
 
     <h2 id="ai">How I used AI</h2>
-    <p>AI tools helped build these projects, including the arm dance.</p>
-    <div class="to-write">
-      <p>To be written by Kyle: how I used AI tools on these projects, and which parts I designed and checked myself.</p>
-    </div>
+    <p class="draft-note">Draft. I still need to check that every detail here is right.</p>
+    <p>I used AI tools heavily for the code: implementing the algorithms, writing tests, the arm&rsquo;s dance and motor software, and this website. What AI could not do was stand next to the robots. Code that passed every test still had to work on real hardware, and getting it there took a lot of hands-on debugging.</p>
+    <p>On the MBot, the planner is only as good as the map. I got my laptop and the robot talking over the network, scanned the maze, and checked that the map matched the real walls and that the robot knew where it was in it. If either is wrong, a correct planner still drives into a wall. I measured the robot to choose how much space to leave around it. I also watched it jiggle in place instead of driving, which led to the waypoint fix on the <a href="project1.html">Navigation</a> page.</p>
+    <p>On the arm, I handled the power, the cables and the USB connection, seated it in its cradle, and kept the space around it clear with the power switch in reach. The first arm stopped responding partway through its first run, and I never found out why, so I set everything up again on another one. I ran the dance slowly before running it at full speed. Counting that first arm, the logs from that day show nine attempts: six finished and three stopped early. One of those three is the friction problem on the <a href="project3.html">Forward kinematics</a> page.</p>
 
     <h2 id="pitch">Pitch</h2>
-    <p>A draft of a pitch for a home robot that picks up and fetches things for people with limited mobility, starting from these projects: <a href="pitch.html">read the draft pitch</a>.</p>
+    <p>A draft pitch for an arm on wheels that drives up to you, dances, and picks up your socks in between: <a href="pitch.html">read the draft pitch</a>.</p>
   </main>
 
   <footer class="site-footer">

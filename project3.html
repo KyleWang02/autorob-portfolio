@@ -24,14 +24,14 @@
 
   <main id="main" class="wrap">
     <h1>Forward kinematics</h1>
-    <p class="lede">Forward kinematics turns joint angles into the position of every part of the robot. My implementation first ran on a simulated arm of my own design, then on a real Trossen RX-200 arm, with my state machine driving a <span class="nowrap">70-state</span> dance.</p>
+    <p class="lede">Forward kinematics turns joint angles into the position of every part of the robot. The code first ran on a simulated arm of my own design, then on a real Trossen RX-200 arm, with my state machine driving a <span class="nowrap">70-state</span> dance.</p>
 
     <figure class="lead">
       <video controls playsinline preload="metadata" poster="media/p3-arm.jpg" width="1280" height="720" aria-label="A Trossen RX-200 robot arm unfolding from its cradle and performing a dance driven by Kyle's state machine">
         <source src="media/p3-arm.mp4" type="video/mp4">
         <a href="media/p3-arm.mp4">Download the arm video (MP4)</a>
       </video>
-      <figcaption>The real RX-200, the whole dance in one take. My state machine sends the joint targets for the dance itself; the Python motor layer does the slow unfolding at the start; the laptop shows the arm as my forward kinematics computes it, live, from the measured angles. No sound.</figcaption>
+      <figcaption>The real RX-200, the whole dance in one take. My state machine sends the joint targets for the dance itself; the Python motor layer does the slow unfolding at the start; the laptop shows the arm as my forward kinematics computes it, live, from the measured angles.</figcaption>
     </figure>
 
     <h2>The problem</h2>
