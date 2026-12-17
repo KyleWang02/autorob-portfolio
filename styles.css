@@ -147,6 +147,9 @@ h3 {
 p, ul, ol, .note {
   max-width: var(--measure);
 }
+p, figcaption { text-wrap: pretty; }
+.equation { text-wrap: wrap; }
+.nowrap { white-space: nowrap; }
 p { margin: 0 0 1em; }
 ul, ol { margin: 0 0 1em; padding-left: 1.2em; }
 li + li { margin-top: 0.35em; }
